@@ -31,6 +31,16 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void deleteUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        userRepository.delete(user);
+
+        // Отправка события в Kafka
+        kafkaProducerService.sendUserEvent("DELETE", user.getEmail());
+    }
+
+    @Override
     public UserDto getUserById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -57,15 +67,6 @@ public class UserServiceImpl implements UserService {
         return mapToDto(updated);
     }
 
-    @Override
-    public void deleteUser(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        userRepository.delete(user);
-
-        // Отправка события в Kafka
-        kafkaProducerService.sendUserEvent("DELETE", user.getEmail());
-    }
 
     // Маппинг Entity -> DTO
     private UserDto mapToDto(User user) {

@@ -1,13 +1,19 @@
+server:
+  port: 8080
+
 spring:
   kafka:
-    bootstrap-servers: localhost:9092
+
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
   datasource:
-    url: jdbc:postgresql://localhost:5432/userdb
-    username: postgres
-    password: пароль бд
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/userdb}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:"тут должен быть пароль!"}
     driver-class-name: org.postgresql.Driver
   jpa:
     open-in-view: false
