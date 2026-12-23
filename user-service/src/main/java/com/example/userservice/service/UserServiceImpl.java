@@ -3,28 +3,29 @@ package com.example.userservice.service;
 import com.example.userservice.dto.UserDto;
 import com.example.userservice.entity.User;
 import com.example.userservice.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final KafkaProducerService kafkaProducerService;
 
-    public UserServiceImpl(UserRepository userRepository, KafkaProducerService kafkaProducerService) {
-        this.userRepository = userRepository;
-        this.kafkaProducerService = kafkaProducerService;
-    }
-
     @Override
     public UserDto createUser(UserDto userDto) {
-        User user = new User(userDto.getName(), userDto.getEmail(), userDto.getAge());
+        User user = User.builder()
+                .name(userDto.getName())
+                .email(userDto.getEmail())
+                .age(userDto.getAge())
+                .build();
+
         User saved = userRepository.save(user);
 
-        // Отправка события в Kafka
         kafkaProducerService.sendUserEvent("CREATE", saved.getEmail());
 
         return mapToDto(saved);
@@ -36,7 +37,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         userRepository.delete(user);
 
-        // Отправка события в Kafka
+
         kafkaProducerService.sendUserEvent("DELETE", user.getEmail());
     }
 
@@ -68,7 +69,7 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    // Маппинг Entity -> DTO
+
     private UserDto mapToDto(User user) {
         UserDto dto = new UserDto();
         dto.setId(user.getId());
